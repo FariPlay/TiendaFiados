@@ -241,7 +241,7 @@ function toast(msg, tipo) {
   tTimer = setTimeout(() => t.className = '', tipo === 'err' ? 5200 : 3200);
 }
 
-const API_URL = 'https://script.google.com/macros/s/AKfycbzjpZXs-DsOeJ5O-U650dtz5Pupt0oal4-f1hY6H7xHVf_zj1m2qQMBkQtAKimiiMoL/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzE23oFwydm5_AuPod6di3DC3Y9eaWml4bB2MgzPO2u8CAvL2g4JEgKewi1BDc2DYK_nQ/exec';
 
 function llamar(fn, args) {
   return fetch(API_URL, {
@@ -445,11 +445,24 @@ function verCliente(ced) {
     abrirModal('Cliente',
       fichaHtml(d) +
       (USER.rol === 'admin' ?
-        '<form onsubmit="return cambiarTope(event,\'' + esc(c.cedula) + '\')" style="margin-top:14px"><label>Cambiar tope máximo $</label>' +
+      '<h2 style="margin-top:20px">Editar datos</h2>' +
+        '<form onsubmit="return guardarEdicion(event,\'' + esc(c.cedula) + '\')">' +
+        '<label style="margin-top:0">Número de cédula</label><input id="e-ced" inputmode="numeric" maxlength="10" value="' + esc(c.cedula) + '">' +
+        '<label>Nombre completo</label><input id="e-nom" value="' + esc(c.nombre) + '" autocomplete="off">' +
+        '<label>Teléfono</label><input id="e-tel" inputmode="tel" value="' + esc(c.telefono) + '">' +
+        '<button class="btn block" id="e-btn" style="margin-top:14px">Guardar cambios</button></form>' +
+        '<form onsubmit="return cambiarTope(event,\'' + esc(c.cedula) + '\')" style="margin-top:18px"><label>Cambiar tope máximo $</label>' +
         '<div style="display:flex;gap:8px"><input id="t-val" type="number" inputmode="decimal" step="0.01" min="0.01" value="' + c.tope + '"><button class="btn ghost" id="t-btn">Guardar</button></div></form>' : '') +
       '<h2 style="margin-top:20px">Deudas</h2>' + listaDeudas(d.deudas) +
       (d.pagos.length ? '<h2 style="margin-top:18px">Abonos</h2>' + listaPagos(d.pagos) : ''));
   }).catch(fallo);
+}
+function guardarEdicion(ev, cedActual) {
+  ev.preventDefault(); $('e-btn').disabled = true;
+  apiT('editarCliente', cedActual, {cedula: $('e-ced').value, nombre: $('e-nom').value, telefono: $('e-tel').value})
+    .then(m => { toast(m); verCliente($('e-ced').value.trim()); if (VISTA === 'clientes') cargarClientes(); if (VISTA === 'resumen') vResumen(); })
+    .catch(e => { fallo(e); $('e-btn').disabled = false; });
+  return false;
 }
 function cambiarTope(ev, ced) {
   ev.preventDefault(); $('t-btn').disabled = true;
